@@ -99,6 +99,15 @@ describe("schemas", () => {
     // a role the schema left out is still drawn
     expect(tagFor([tags[0]], "book", "figure").id).toBe("figure");
   });
+  it("keeps retired labels on existing regions without using them as defaults", () => {
+    const old = { id: "old", label: "Old", base: "figure", icon: "star" as const, hue: 90, chroma: 0.12, key: "", retired: true };
+    const tags = [old, { ...old, id: "current", label: "Current", key: "1", retired: false }];
+    expect(validateTags(tags, "book")).toEqual([]);
+    expect(tagFor(tags, "book", "figure", "old").id).toBe("old");
+    expect(tagFor(tags, "book", "figure").id).toBe("current");
+    expect(validateTags([old], "book")).toContain("the schema needs at least one active tag");
+    expect(validateTags([{ ...old, key: "2" }, tags[1]], "book")[0]).toMatch(/remove the key/);
+  });
   it("tag ids are slugs, unique", () => {
     expect(slugTag("Responsum heading", [])).toBe("responsum_heading");
     expect(slugTag("Responsum heading", ["responsum_heading"])).toBe("responsum_heading_2");

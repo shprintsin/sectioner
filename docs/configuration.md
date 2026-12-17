@@ -152,6 +152,7 @@ Only `id`, `label` and `base` are required; the rest have defaults.
 | `icon` | one of the icon names (`npm run sectioner -- schema` lists them). Default `tag`. |
 | `hue`, `chroma` | the colour, oklch: hue 0–360, chroma 0–0.4. Default: spread around the wheel. |
 | `description` | a note shown with the tag |
+| `retired` | In book projects, set this to `true` and clear `key` to keep a label on existing regions while removing it from the picker and commands. Keep at least one active tag. |
 | `labelAlt` | text: a second name shown beside the label |
 | `color` | text: `#rrggbb`, overriding hue and chroma |
 | `attrs` | text: fields the annotator fills on a span: `[{"id", "kind": "text"\|"number"\|"enum", "label", "tei": "@attr", "values"?: [...]}]` (`values` is required for `enum`) |

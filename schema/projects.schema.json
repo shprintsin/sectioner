@@ -148,6 +148,10 @@
                 "description": {
                   "type": "string"
                 },
+                "retired": {
+                  "type": "boolean",
+                  "description": "book: keep a saved tag visible on existing regions only. Clear its key."
+                },
                 "labelAlt": {
                   "type": "string",
                   "description": "text: a second name shown beside the label"

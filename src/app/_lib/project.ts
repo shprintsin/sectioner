@@ -46,6 +46,8 @@ export interface TagDef {
   /** A chord (`M`, `Shift+1`, `Ctrl+Alt+T`); empty for none. */
   key: string;
   description?: string;
+  /** Book projects can keep a historical label readable without offering it for new boxes. */
+  retired?: boolean;
   /* ── text projects only ── */
   /** A second name shown beside the label (often the label in the text's language). */
   labelAlt?: string;
@@ -207,7 +209,7 @@ export function tagFor(tags: TagDef[], kind: Kind, base: string, tagId?: string 
     const own = tags.find((t) => t.id === tagId && t.base === base);
     if (own) return own;
   }
-  return tags.find((t) => t.base === base && isBuiltin(t, kind)) ?? tags.find((t) => t.base === base) ?? tagLibrary(kind).find((t) => t.base === base) ?? { id: base, label: base, base, icon: "tag", hue: 72, chroma: 0.1, key: "" };
+  return tags.find((t) => !t.retired && t.base === base && isBuiltin(t, kind)) ?? tags.find((t) => !t.retired && t.base === base) ?? tagLibrary(kind).find((t) => t.base === base) ?? { id: base, label: base, base, icon: "tag", hue: 72, chroma: 0.1, key: "" };
 }
 
 export function tagColor(t: Pick<TagDef, "hue" | "chroma">, alpha?: number): string {
@@ -228,6 +230,8 @@ export function validateTags(tags: TagDef[], kind: Kind): string[] {
     if (ids.has(t.id)) errs.push(`tag id ${t.id} is used twice`);
     ids.add(t.id);
     if (!t.label?.trim()) errs.push(`tag ${t.id} has no label`);
+    if (t.retired !== undefined && (kind !== "book" || typeof t.retired !== "boolean")) errs.push(`tag ${t.id}: retired must be a boolean on a book tag`);
+    if (t.retired && t.key) errs.push(`tag ${t.id}: remove the key before retiring a tag`);
     if (kind === "text") {
       if (!TEI_BASE.test(t.base ?? "")) errs.push(`tag ${t.id}: base ${JSON.stringify(t.base)} is not a TEI element name (persName, seg[@type='x'])`);
       errs.push(...validateAttrs(t));
@@ -244,6 +248,7 @@ export function validateTags(tags: TagDef[], kind: Kind): string[] {
     }
   }
   if (!tags.length) errs.push("the schema needs at least one tag");
+  else if (tags.every((t) => t.retired)) errs.push("the schema needs at least one active tag");
   return errs;
 }
 

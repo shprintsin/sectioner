@@ -86,8 +86,9 @@ export default function BookPage(p: BookPageProps) {
   const { ann, ui, setUi, apply } = s;
   // The block types this page offers: the project's schema; without a project, the working
   // set's own `roles` list, else every role (what the app offered before projects).
-  const tags: TagDef[] = useMemo(() => p.project?.tags ?? (bundle.roles?.length ? tagsFromRoles(bundle.roles) : defaultTags("book")), [p.project, bundle.roles]);
-  const tagOf = (r: { role: BookRole; tag?: { id: string; base: BookRole } }) => tagFor(tags, "book", r.role, r.tag?.base === r.role ? r.tag.id : null);
+  const schema = useMemo(() => p.project?.tags ?? (bundle.roles?.length ? tagsFromRoles(bundle.roles) : defaultTags("book")), [p.project, bundle.roles]);
+  const tags = useMemo(() => schema.filter((t) => !t.retired), [schema]);
+  const tagOf = (r: { role: BookRole; tag?: { id: string; base: BookRole } }) => tagFor(schema, "book", r.role, r.tag?.base === r.role ? r.tag.id : null);
   /** The short label a chip carries: the design's for a built-in tag, the name for a custom one. */
   /** The key a tag answers to under the project's key map, as printed. */
   const tagKey = (t: TagDef) => { const over = p.project?.keymap[`tag:${t.id}`]; const k = over ? over[0] : t.key; const c = k ? normalizeChord(k) : null; return c ? formatChord(c) : ""; };

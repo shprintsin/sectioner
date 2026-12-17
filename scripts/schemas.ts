@@ -30,6 +30,7 @@ export function buildSchemas(): Record<string, unknown> {
       hue: { type: "number", minimum: 0, maximum: 360 },
       chroma: { type: "number", minimum: 0, maximum: 0.4 },
       description: { type: "string" },
+      retired: { type: "boolean", description: "book: keep a saved tag visible on existing regions only. Clear its key." },
       labelAlt: { type: "string", description: "text: a second name shown beside the label" },
       color: { type: "string", pattern: "^#[0-9a-fA-F]{6}$", description: "text: overrides hue and chroma" },
       scope: { const: "document", description: "text: the tag classifies a whole document" },
