@@ -19,6 +19,7 @@ import { cutAxisOf, fitPageScale } from "../_lib/ui";
 const PAD = 16;
 
 type Drag =
+  | { kind: "pan"; left: number; top: number; clientX: number; clientY: number }
   | { kind: "marquee"; x0: number; y0: number; x1: number; y1: number; add: boolean; pick?: { id: number | string; shift: boolean; toggle: boolean } }
   | { kind: "move"; id: number | string; start: BBox; x0: number; y0: number; moved: boolean; shift: boolean; toggle: boolean }
   | { kind: "resize"; id: number | string; start: BBox; x0: number; y0: number; edges: string };
@@ -218,6 +219,19 @@ export default function Canvas(p: CanvasProps) {
     setDrag({ kind: "marquee", x0: x, y0: y, x1: x, y1: y, add: e.ctrlKey || e.metaKey });
   };
 
+  // Capture before a region, resize handle or cut tool can act. Pan in screen pixels
+  // so the scan follows the mouse at every zoom and rotation, including read-only pages.
+  const onPanDown = (e: RMouseEvent<HTMLDivElement>) => {
+    if (e.button !== 1 && dragRef.current?.kind !== "pan") return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (dragRef.current) return;
+    const { scrollLeft, scrollTop } = e.currentTarget;
+    setDrag({ kind: "pan", left: scrollLeft, top: scrollTop, clientX: e.clientX, clientY: e.clientY });
+    setCutPt(null);
+    p.onHover?.(null);
+  };
+
   const onRectContext = (r: RectSpec, e: RMouseEvent) => {
     if (p.readOnly || !p.onContext || !r.pick) return;
     e.preventDefault();
@@ -255,9 +269,21 @@ export default function Canvas(p: CanvasProps) {
   };
 
   useEffect(() => {
+    const cancel = () => {
+      dragRef.current = null;
+      setDrag(null);
+      setLive(null);
+    };
     const onMove = (e: MouseEvent) => {
       const d = dragRef.current;
       if (!d) return;
+      if (d.kind === "pan") {
+        const el = view.current;
+        if (!el || !(e.buttons & 4)) return cancel();
+        el.scrollLeft = d.left + d.clientX - e.clientX;
+        el.scrollTop = d.top + d.clientY - e.clientY;
+        return;
+      }
       const [x, y] = toPage(e);
       if (d.kind === "marquee") setDrag({ ...d, x1: x, y1: y });
       else if (d.kind === "move") {
@@ -269,8 +295,9 @@ export default function Canvas(p: CanvasProps) {
     const onUp = (e: MouseEvent) => {
       const d = dragRef.current;
       if (!d) return;
-      setDrag(null);
-      setLive(null);
+      if (e.button !== (d.kind === "pan" ? 1 : 0)) return;
+      cancel();
+      if (d.kind === "pan") return;
       const [x, y] = toPage(e);
       const q = pRef.current;
       if (d.kind === "marquee") {
@@ -297,16 +324,13 @@ export default function Canvas(p: CanvasProps) {
     };
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
-    const onCancel = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      dragRef.current = null;
-      setDrag(null);
-      setLive(null);
-    };
+    const onCancel = (e: KeyboardEvent) => { if (e.key === "Escape") cancel(); };
+    window.addEventListener("blur", cancel);
     window.addEventListener("keydown", onCancel);
     return () => {
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("blur", cancel);
       window.removeEventListener("keydown", onCancel);
     };
   }, [toPage]);
@@ -373,7 +397,9 @@ export default function Canvas(p: CanvasProps) {
   return (
     <div
       ref={view}
-      className="om-scroll"
+      className={drag?.kind === "pan" ? "om-scroll om-panning" : "om-scroll"}
+      onMouseDownCapture={onPanDown}
+      onAuxClick={(e) => { if (e.button === 1) e.preventDefault(); }}
       onMouseDown={onWellDown}
       onContextMenu={(e) => {
         if (p.readOnly || !p.onContext) return;
@@ -381,7 +407,7 @@ export default function Canvas(p: CanvasProps) {
         p.onContext(null, e.clientX, e.clientY);
       }}
       onMouseMove={(e) => {
-        if (!cutAxis && !p.onHover) return;
+        if (drag?.kind === "pan" || (!cutAxis && !p.onHover)) return;
         const [x, y] = toPage(e);
         p.onHover?.(x >= 0 && y >= 0 && x <= p.width && y <= p.height ? [x, y] : null);
         if (!cutAxis) return;
@@ -410,7 +436,7 @@ export default function Canvas(p: CanvasProps) {
           </div>
         ))}
         {over.map((r) => {
-          const b = live && drag && drag.kind !== "marquee" && drag.id === r.id ? live : r.bbox;
+          const b = live && drag && "id" in drag && drag.id === r.id ? live : r.bbox;
           return (
             <div key={r.key} data-block-id={r.id} title={r.title} onDoubleClick={(e) => { e.stopPropagation(); if (!p.readOnly && p.tool === "select") p.onDoublePick?.(r.id); }} onMouseDown={(e) => onRectDown(r, e)} onContextMenu={(e) => onRectContext(r, e)} style={{ ...px(b), ...r.style, ...previewStyle(r), pointerEvents: r.pick && !p.readOnly ? "auto" : "none" }}>
               {r.chip ? <span style={r.chipStyle}>{r.chip}</span> : null}

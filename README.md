@@ -37,6 +37,7 @@ synthetic page scans to draw boxes on, and three short letters (two English, one
 with machine proposals waiting for review.
 
 Over a scan, roll the mouse wheel up to zoom in at the pointer or down to zoom out.
+Hold the middle mouse button and drag to pan the page, even over annotation boxes.
 Press **0** to fit the page. The side panels still scroll normally.
 
 ## Your own material

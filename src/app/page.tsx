@@ -18,6 +18,7 @@ export default function Page() {
         .om-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
         .om-scroll::-webkit-scrollbar-thumb { background: #c9c3b6; border-radius: 6px; border: 2px solid transparent; background-clip: content-box; }
         .om-scroll::-webkit-scrollbar-track { background: transparent; }
+        .om-panning, .om-panning * { cursor: grabbing !important; }
         @keyframes pulseUn { 0%,100% { opacity: 0.55 } 50% { opacity: 1 } }
         body { margin: 0; background: #efece5; }
         * { box-sizing: border-box; }

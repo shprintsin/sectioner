@@ -292,7 +292,7 @@ export function ZoomBar(p: {
   return (
     <div className="om-scroll" title={p.toolNote} style={{ display: "flex", alignItems: "center", gap: 6, padding: "0 10px", background: C.panel, borderBottom: `1px solid ${C.border}`, minWidth: 0, overflowX: "auto" }}>
       <Label>Zoom</Label>
-      <div title="Wheel over scan to zoom · Z cycles · + − 0" style={{ display: "flex", alignItems: "center", flex: "0 0 auto", border: `1px solid ${C.border}`, borderRadius: 4, overflow: "hidden", background: "#fff" }}>
+      <div title="Wheel to zoom · Hold middle button and drag to pan · Z cycles · + − 0" style={{ display: "flex", alignItems: "center", flex: "0 0 auto", border: `1px solid ${C.border}`, borderRadius: 4, overflow: "hidden", background: "#fff" }}>
         <button onClick={() => p.setZoom(p.zoom / 1.25)} title="Zoom out · −" style={zbtn}>−</button>
         <span style={{ width: 46, textAlign: "center", fontFamily: MONO, fontSize: 10.5, color: C.text, borderLeft: `1px solid ${C.borderPale}`, borderRight: `1px solid ${C.borderPale}`, lineHeight: "22px" }}>{p.pct}</span>
         <button onClick={() => p.setZoom(p.zoom * 1.25)} title="Zoom in · +" style={zbtn}>+</button>
