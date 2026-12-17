@@ -778,7 +778,7 @@ export default function BookPage(p: BookPageProps) {
     canDone: complete,
     toggleDone,
     focus: cr?.bbox ?? null,
-    focusKey: `${curId}|${bundle.id}|${ui.zoom}|${ann.view_rotation ?? 0}`,
+    focusKey: `${curId}|${bundle.id}|${ann.view_rotation ?? 0}`,
     rotation: ann.view_rotation ?? 0,
     rects,
     overlays,

@@ -109,15 +109,13 @@ export default function Canvas(p: CanvasProps) {
     return () => ro.disconnect();
   }, []);
 
-  // Ctrl/⌘ + wheel zooms; a plain wheel scrolls. Registered non-passive so the browser's
-  // own page zoom does not fire as well.
+  // Zoom only over the scan. Leave horizontal and Shift+wheel scrolling to the browser.
   useEffect(() => {
     const el = view.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
+      if (!e.deltaY || (e.shiftKey && !e.ctrlKey && !e.metaKey)) return;
       e.preventDefault();
-      if (e.deltaY === 0) return;
       const bounds = el.getBoundingClientRect();
       const viewX = e.clientX - bounds.left, viewY = e.clientY - bounds.top;
       zoomAnchor.current = {
@@ -125,7 +123,9 @@ export default function Canvas(p: CanvasProps) {
         pageY: (el.scrollTop + viewY - originRef.current.y) / scaleRef.current,
         viewX, viewY,
       };
-      pRef.current.onZoom(e.deltaY < 0 ? 1.12 : 0.89);
+      // Small trackpad deltas need smaller steps. Opposite ticks cancel exactly.
+      const step = e.deltaMode === 0 ? Math.min(1, Math.abs(e.deltaY) / 100) : 1;
+      pRef.current.onZoom(1.12 ** (-Math.sign(e.deltaY) * step));
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);

@@ -36,6 +36,9 @@ Open <http://127.0.0.1:3040>. The `example` command adds two small projects: thr
 synthetic page scans to draw boxes on, and three short letters (two English, one Hebrew)
 with machine proposals waiting for review.
 
+Over a scan, roll the mouse wheel up to zoom in at the pointer or down to zoom out.
+Press **0** to fit the page. The side panels still scroll normally.
+
 ## Your own material
 
 **A folder of page images** (`.png` or `.jpg`, one file per page):

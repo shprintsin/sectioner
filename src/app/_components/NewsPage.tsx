@@ -74,7 +74,7 @@ const KEYS: [string, string][] = [
   ["< >", "continues from previous / to next page"],
   ["R", "cycle the block's role (secondary)"],
   ["F", "flag the page with a note"],
-  ["Z + − 0", "zoom · ⌘wheel · [ ] previous / next page"],
+  ["Z + − 0", "zoom · wheel over scan · [ ] previous / next page"],
   ["⌘Z / U", "undo, to any depth · ⇧⌘Z redo"],
 ];
 
